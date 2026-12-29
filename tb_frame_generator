@@ -1,0 +1,71 @@
+
+`include "can_transaction.sv"
+`include "can_frame_generator.sv"
+
+module tb_frame_generator;
+
+  can_transaction tr;
+  can_frame_generator gen;
+
+  initial begin
+
+    tr = new();
+    gen = new();
+
+    // Test 1: Standard data frame, DLC = 2
+    if (!tr.randomize() with {
+      ide == 0;
+      rtr == 0;
+      dlc == 2;
+    })
+      $fatal(1, "Randomization failed");
+
+    gen.generate_frame(tr);
+    gen.display_frame();
+
+    if (gen.frame_bits.size() != 35)
+      $fatal(1, "Standard frame length incorrect");
+
+    $display("Standard data frame: PASS");
+
+
+    // Test 2: Extended data frame, DLC = 2
+    if (!tr.randomize() with {
+      ide == 1;
+      rtr == 0;
+      dlc == 2;
+    })
+      $fatal(1, "Randomization failed");
+
+    gen.generate_frame(tr);
+    gen.display_frame();
+
+    if (gen.frame_bits.size() != 55)
+      $fatal(1, "Extended frame length incorrect");
+
+    $display("Extended data frame: PASS");
+
+
+    // Test 3: Standard remote frame, DLC = 4
+    if (!tr.randomize() with {
+      ide == 0;
+      rtr == 1;
+      dlc == 4;
+    })
+      $fatal(1, "Randomization failed");
+
+    gen.generate_frame(tr);
+    gen.display_frame();
+
+    if (gen.frame_bits.size() != 19)
+      $fatal(1, "Remote frame length incorrect");
+
+    $display("Standard remote frame: PASS");
+
+    $display("\nALL FRAME GENERATOR TESTS PASSED");
+
+    $finish;
+
+  end
+
+endmodule
